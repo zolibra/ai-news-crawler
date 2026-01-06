@@ -1,14 +1,16 @@
 # AI 编程文章抓取器
 
-一个智能的 AI 编程相关文章抓取和筛选工具，从多个来源（Hacker News、Reddit、机器之心）抓取文章，并自动筛选和排序 AI 相关的内容。
+一个用于抓取、筛选与排序 **AI / 编程相关**文章的命令行工具。
+
+- 代码内置多源抓取器（Hacker News、Reddit、机器之心）
+- **当前默认仅启用「机器之心」抓取**（见 `main.py` 的 `crawl_all_sources`），如需开启 Hacker News/Reddit 请参考下方“启用其他来源”
 
 ## 功能特性
 
-- 🔍 **多源抓取**：支持从 Hacker News、Reddit 和机器之心抓取文章
-- 🤖 **智能筛选**：自动识别和筛选 AI 编程相关文章
-- 📊 **多维度排序**：支持按热门度、评论数、AI 相关性等多种方式排序
-- 🎯 **分类标注**：自动为文章添加 AI 相关分类标签
-- ⚡ **高效稳定**：使用 RSS feed 和 API，抓取速度快且稳定
+- **多源抓取器**：内置 Hacker News / Reddit / 机器之心（RSS）
+- **智能筛选**：基于关键词为文章计算 AI 相关性得分并筛选
+- **多维度排序**：支持按热门度、评论数、分数、时间、AI 相关性、综合分排序
+- **分类标注**：为文章自动标注分类（LLM/Chatbot、NLP、CV 等）
 
 ## 项目结构
 
@@ -50,12 +52,6 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-如果没有 `requirements.txt`，可以手动安装：
-
-```bash
-pip install requests beautifulsoup4 praw python-dotenv feedparser
-```
-
 ### 4. 配置环境变量
 
 创建 `.env` 文件并配置以下变量：
@@ -72,7 +68,7 @@ REQUEST_DELAY=1
 ```
 
 **获取 Reddit API 凭证：**
-1. 访问 https://www.reddit.com/prefs/apps
+1. 访问 `https://www.reddit.com/prefs/apps`
 2. 点击 "create another app..."
 3. 选择 "script" 类型
 4. 复制 Client ID 和 Client Secret
@@ -116,6 +112,25 @@ python main.py --config-check
 # 抓取每个来源最多 20 篇文章，显示前 10 篇，按 AI 相关性排序
 python main.py --max-articles 20 --display-limit 10 --sort-by ai_relevance
 ```
+
+## 启用其他来源（Hacker News / Reddit）
+
+当前版本的 `main.py` 在 `AINewsCrawler.crawl_all_sources()` 中 **只抓取机器之心**。如果你希望同时抓取 Hacker News 和 Reddit，可以将该方法中的逻辑改为调用对应抓取器，例如：
+
+```python
+# main.py / AINewsCrawler.crawl_all_sources
+hn_articles = self.hn_scraper.scrape_articles(max_articles_per_source)
+reddit_articles = self.reddit_scraper.scrape_articles(max_articles_per_source)
+mh_articles = self.machine_heart_scraper.scrape_articles(max_articles_per_source)
+
+all_articles.extend(hn_articles)
+all_articles.extend(reddit_articles)
+all_articles.extend(mh_articles)
+```
+
+提示：
+- Reddit 抓取需要配置 `.env` 中的 `REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET`，否则会提示未连接并跳过。
+- 机器之心使用 RSS，不需要额外凭证。
 
 ## 数据来源
 
